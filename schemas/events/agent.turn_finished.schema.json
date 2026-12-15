@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/events/agent.turn_finished.schema.json",
+  "title": "agent.turn_finished",
+  "description": "An agent ended a turn, reported by the Stop hook.",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "agent.turn_finished"
+        },
+        "data": {
+          "$ref": "#/$defs/data"
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ]
+    }
+  ],
+  "$defs": {
+    "data": {
+      "title": "AgentTurnFinishedData",
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "../common/target.schema.json"
+        },
+        "outcome": {
+          "$ref": "../common/turn-outcome.schema.json"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "outcome"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

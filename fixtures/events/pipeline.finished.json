@@ -1,0 +1,22 @@
+{
+  "specversion": "1.0",
+  "schema": "arcasiles.event/v1",
+  "id": "01JF3Q8Z6M2V4T1K9R7C5B0N14",
+  "time": "2026-12-12T15:40:02Z",
+  "source": "orchestrator.pipeline",
+  "type": "pipeline.finished",
+  "subject": "lane-7",
+  "data": {
+    "target": {
+      "project": "ai-engineering",
+      "task": "task-42",
+      "lane": "lane-7"
+    },
+    "runId": "run-1",
+    "outcome": "pass",
+    "pr": "https://github.com/arcasilesgroup/platform-contracts/pull/1",
+    "evidence": [
+      "runs/run-1/checks.json"
+    ]
+  }
+}

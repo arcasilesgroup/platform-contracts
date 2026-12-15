@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/common/model-role.schema.json",
+  "title": "ModelRole",
+  "description": "A model role (design 17.4).",
+  "type": "string",
+  "enum": [
+    "explorer",
+    "implementer",
+    "reviewer",
+    "verifier",
+    "orchestrator"
+  ]
+}

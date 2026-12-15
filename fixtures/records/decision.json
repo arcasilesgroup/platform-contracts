@@ -1,0 +1,15 @@
+{
+  "schema": "arcasiles.decision/v1",
+  "id": "dec-1",
+  "project": "ai-engineering",
+  "task": "task-42",
+  "question": "Adopt the CloudEvents 1.0.2 envelope?",
+  "options": [
+    "yes",
+    "no"
+  ],
+  "status": "answered",
+  "answer": "yes",
+  "requestedAt": "2026-12-12T15:10:00Z",
+  "answeredAt": "2026-12-12T15:20:00Z"
+}

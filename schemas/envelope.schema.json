@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/envelope.schema.json",
+  "title": "CloudEvent",
+  "description": "Arcasiles event envelope following CloudEvents 1.0.2. Required attributes are id, source, specversion and type; time is required by this contract (RFC 3339). `subject` is a String (the lane or task id); the structured target and the evidence paths live inside `data`. `schema` is the configured String extension attribute with value `arcasiles.event/v1`. Extension attributes are limited to String, Integer or Boolean; arrays and objects are rejected.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "schema",
+    "id",
+    "time",
+    "source",
+    "type",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "type": "string",
+      "const": "1.0",
+      "description": "CloudEvents specification version."
+    },
+    "schema": {
+      "type": "string",
+      "const": "arcasiles.event/v1",
+      "description": "Configured CloudEvents extension attribute naming the Arcasiles event contract version."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "ULID, so the log sorts by time."
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp stamped by the writer."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uri-reference",
+      "description": "Context that produced the event, for example `orchestrator.watch`."
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9_]*)+$",
+      "description": "Dotted event type name, one of the 29 types in docs/events.md."
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Lane or task id as a String. Never an object: the structured target lives inside data."
+    },
+    "datacontenttype": {
+      "type": "string",
+      "description": "Content type of data; JSON in this contract."
+    },
+    "dataschema": {
+      "type": "string",
+      "format": "uri-reference",
+      "description": "Optional URI-reference to the data schema."
+    },
+    "data": {
+      "type": "object",
+      "description": "Event payload. Carries the structured target, evidence paths and type-specific fields."
+    }
+  },
+  "additionalProperties": {
+    "type": [
+      "string",
+      "integer",
+      "boolean"
+    ]
+  }
+}

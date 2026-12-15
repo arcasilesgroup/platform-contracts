@@ -1,0 +1,10 @@
+{
+  "schema": "arcasiles.artifact-feedback/v1",
+  "id": "fb-1",
+  "artifactId": "art-1",
+  "kind": "note",
+  "body": "Looks good on the settings page.",
+  "version": 1,
+  "createdAt": "2026-12-12T15:35:00Z",
+  "resolved": false
+}

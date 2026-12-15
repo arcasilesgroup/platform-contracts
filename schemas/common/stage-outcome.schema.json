@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/common/stage-outcome.schema.json",
+  "title": "StageOutcome",
+  "description": "Outcome of one pipeline stage.",
+  "type": "string",
+  "enum": [
+    "pass",
+    "fail",
+    "skipped"
+  ]
+}

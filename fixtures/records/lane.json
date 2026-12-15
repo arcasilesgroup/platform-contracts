@@ -1,0 +1,12 @@
+{
+  "schema": "arcasiles.lane/v1",
+  "id": "lane-7",
+  "task": "task-42",
+  "project": "ai-engineering",
+  "state": "working",
+  "harness": "claude",
+  "model": "anthropic/claude-sonnet-5-5",
+  "branch": "fm/task-42",
+  "worktree": "slot-1",
+  "openedAt": "2026-12-12T15:01:00Z"
+}

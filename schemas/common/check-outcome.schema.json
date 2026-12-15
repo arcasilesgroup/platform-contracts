@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/common/check-outcome.schema.json",
+  "title": "CheckOutcome",
+  "description": "The six outcomes a check may report (design 17.3). `unverified` is never reported as a pass; `skipped` is always accompanied by a reason.",
+  "type": "string",
+  "enum": [
+    "pass",
+    "fail",
+    "fixed",
+    "unverified",
+    "skipped",
+    "not_applicable"
+  ]
+}

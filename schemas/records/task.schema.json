@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/records/task.schema.json",
+  "title": "Task",
+  "description": "The task record (arcasiles.task/v1).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "arcasiles.task/v1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "$ref": "../common/task-status.schema.json"
+    },
+    "lane": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pr": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "project",
+    "status",
+    "createdAt"
+  ],
+  "additionalProperties": false
+}

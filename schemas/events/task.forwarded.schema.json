@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/events/task.forwarded.schema.json",
+  "title": "task.forwarded",
+  "description": "A task moved to the home that writes its project, after the captain confirmed the request (design 4.5).",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "task.forwarded"
+        },
+        "data": {
+          "$ref": "#/$defs/data"
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ]
+    }
+  ],
+  "$defs": {
+    "data": {
+      "title": "TaskForwardedData",
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "../common/target.schema.json"
+        },
+        "fromHome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toHome": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "target",
+        "fromHome",
+        "toHome"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

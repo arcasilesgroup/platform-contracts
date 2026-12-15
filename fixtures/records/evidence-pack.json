@@ -1,0 +1,15 @@
+{
+  "schema": "arcasiles.evidence-pack/v1",
+  "id": "pack-1",
+  "task": "task-42",
+  "project": "ai-engineering",
+  "runId": "run-1",
+  "generatedAt": "2026-12-12T15:40:02Z",
+  "items": [
+    {
+      "path": "runs/run-1/checks.json",
+      "kind": "checks",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

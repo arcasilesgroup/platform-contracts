@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/common/pipeline-run-status.schema.json",
+  "title": "PipelineRunStatus",
+  "description": "Status of a pipeline-run record.",
+  "type": "string",
+  "enum": [
+    "running",
+    "passed",
+    "failed",
+    "cancelled"
+  ]
+}

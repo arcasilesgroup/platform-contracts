@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/events/pipeline.finished.schema.json",
+  "title": "pipeline.finished",
+  "description": "A pipeline run finished.",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "pipeline.finished"
+        },
+        "data": {
+          "$ref": "#/$defs/data"
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ]
+    }
+  ],
+  "$defs": {
+    "data": {
+      "title": "PipelineFinishedData",
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "../common/target.schema.json"
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "$ref": "../common/pipeline-outcome.schema.json"
+        },
+        "pr": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "target",
+        "runId",
+        "outcome"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
