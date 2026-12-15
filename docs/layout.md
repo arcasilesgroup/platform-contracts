@@ -7,7 +7,7 @@
 
 | Directory | Holds |
 |---|---|
-| `schemas/envelope.schema.json` | The CloudEvents 1.0.2 envelope. Required attributes: `id`, `source`, `specversion`, `type`, plus this contract's `schema`, `time` and `data`. `subject` is a String; the structured target lives inside `data`. Extension attributes may be String, Integer or Boolean only. |
+| `schemas/envelope.schema.json` | The CloudEvents 1.0.2 envelope. Required attributes: `id`, `source`, `specversion`, `type`, plus this contract's `schema`, `time` and `data`. `subject` is a String: the lane or task id for project, task and lane scoped events, the provider for `quota.low`, and the secret name for `secret.expiring` and `secret.rotated`. The structured target lives inside `data` and is required on project, task and lane scoped events, absent on `quota.low`, `secret.expiring` and `secret.rotated`. Attribute names use lowercase ASCII letters and digits only. Extension attributes may be String, Integer or Boolean only. |
 | `schemas/events/` | One schema per event type, each an `allOf` of the envelope and its typed `data`. The declared table is `docs/events.md` (29 types). |
 | `schemas/records/` | `task`, `lane`, `check-result`, `pipeline-run`, `decision`, `artifact-feedback`, `evidence-pack`. |
 | `schemas/common/` | `Target`, `LaneState`, `CheckOutcome` and the shared enums referenced by events and records. |

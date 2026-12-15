@@ -29,11 +29,16 @@ docs/layout.md                  layout and generation notes
 
 Events follow CloudEvents 1.0.2. Required attributes are `id`, `source`,
 `specversion` and `type`; this contract also requires `schema`, `time` (RFC 3339)
-and `data`. `schema` is the configured String extension attribute with value
-`arcasiles.event/v1`. `subject` is a String (the lane or task id), never an
-object: the structured `target` and the evidence paths live inside `data`.
-Extension attributes are limited to String, Integer or Boolean; an array or an
-object in an extension attribute is rejected by the envelope schema.
+and `data`. Attribute names use lowercase ASCII letters and digits only.
+`schema` is the configured String extension attribute with value
+`arcasiles.event/v1`. `subject` is a String, never an object: the lane or task
+id for project, task and lane scoped events, the provider for `quota.low`, and
+the secret name for `secret.expiring` and `secret.rotated`. The structured
+`target` and the evidence paths live inside `data`; `data.target` is required on
+project, task and lane scoped events and absent on `quota.low`,
+`secret.expiring` and `secret.rotated`. Extension attributes are limited to
+String, Integer or Boolean; an array or an object in an extension attribute is
+rejected by the envelope schema.
 
 ## Generate and verify
 
@@ -59,7 +64,8 @@ typecheck. The Rust crate compiles from `rust/Cargo.toml`.
   ship undeclared: add the schema, the fixture and the table row together.
 - **Records.** Seven record schemas live in `schemas/records/`; each has a
   fixture in `fixtures/records/`. `check-result` carries the six outcomes
-  (`pass`, `fail`, `fixed`, `unverified`, `skipped`, `not_applicable`).
+  (`pass`, `fail`, `fixed`, `unverified`, `skipped`, `not_applicable`). A
+  `skipped` check-result or `check.finished` event requires a `reason`.
 - **Secrets carry names only.** `secret.expiring` and `secret.rotated` have a
   `name` and dates, never a secret value (design 5.8). No schema declares a
   field that holds a password, token, key or secret value; a test enforces it.

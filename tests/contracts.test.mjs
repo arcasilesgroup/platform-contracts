@@ -151,8 +151,22 @@ test("CloudEvents envelope accepts a valid event and a String extension attribut
   assert.equal(validateEnvelope(valid), true, errorText(validateEnvelope));
 
   const fixture = readJson(eventFixturePath("task.created"));
-  const withPrimitiveExtensions = { ...fixture, "x-integer": 7, "x-boolean": true };
+  const withPrimitiveExtensions = { ...fixture, xinteger: 7, xboolean: true };
   assert.equal(validateEnvelope(withPrimitiveExtensions), true, errorText(validateEnvelope));
+});
+
+test("CloudEvents conformance: attribute names use lowercase ASCII letters and digits only", () => {
+  const validateEnvelope = validate(ENVELOPE_ID);
+  const fixture = readJson(eventFixturePath("task.created"));
+
+  assert.equal(
+    validateEnvelope({ ...fixture, xextension9: "value" }),
+    true,
+    errorText(validateEnvelope),
+  );
+  for (const name of ["x-hyphen", "x_underscore", "xUppercase"]) {
+    assert.equal(validateEnvelope({ ...fixture, [name]: "value" }), false, `${name} is rejected`);
+  }
 });
 
 test("CloudEvents conformance: subject must be a String, never an object", () => {
@@ -176,7 +190,96 @@ test("CloudEvents conformance: extension attributes reject arrays and objects", 
   assert.equal(validateEnvelope(objectExtension), false, "object extension attribute is rejected");
 
   const fixture = readJson(eventFixturePath("task.created"));
-  assert.equal(validateEnvelope({ ...fixture, "x-null": null }), false, "null extension is rejected");
+  assert.equal(validateEnvelope({ ...fixture, xnull: null }), false, "null extension is rejected");
+});
+
+test("project, task and lane scoped events carry a required target while global events do not", () => {
+  const unscopedTypes = new Set(["quota.low", "secret.expiring", "secret.rotated"]);
+  for (const type of EVENT_TYPES_EXPECTED) {
+    const fixture = readJson(eventFixturePath(type));
+    const schema = readJson(path.join(SCHEMAS_DIR, "events", `${type}.schema.json`));
+    const dataSchema = schema.$defs.data;
+    const validateEvent = validate(eventSchemaId(type));
+
+    if (unscopedTypes.has(type)) {
+      assert.equal(
+        Object.hasOwn(dataSchema.properties, "target"),
+        false,
+        `${type}: global event declares no target`,
+      );
+      assert.equal(fixture.data.target, undefined, `${type}: fixture carries no target`);
+      const subjectSource = type === "quota.low" ? fixture.data.provider : fixture.data.name;
+      assert.equal(fixture.subject, subjectSource, `${type}: subject names the provider or secret`);
+      const withTarget = {
+        ...fixture,
+        data: { ...fixture.data, target: { project: "ai-engineering" } },
+      };
+      assert.equal(validateEvent(withTarget), false, `${type}: rejects a target`);
+    } else {
+      assert.equal(
+        dataSchema.required.includes("target"),
+        true,
+        `${type}: target is required in data`,
+      );
+      assert.equal(
+        dataSchema.properties.target.$ref,
+        "../common/target.schema.json",
+        `${type}: data.target references Target`,
+      );
+      assert.ok(fixture.data.target?.project, `${type}: fixture carries target.project`);
+      assert.equal(
+        fixture.subject,
+        fixture.data.target.lane ?? fixture.data.target.task ?? fixture.data.target.project,
+        `${type}: subject is the lane or task id`,
+      );
+      const { target, ...dataWithoutTarget } = fixture.data;
+      assert.equal(
+        validateEvent({ ...fixture, data: dataWithoutTarget }),
+        false,
+        `${type}: rejects data without target`,
+      );
+      const { project, ...targetWithoutProject } = fixture.data.target;
+      assert.equal(
+        validateEvent({ ...fixture, data: { ...fixture.data, target: targetWithoutProject } }),
+        false,
+        `${type}: rejects target without project`,
+      );
+    }
+  }
+});
+
+test("skipped checks require a reason in check-result and check.finished", () => {
+  const checkResult = readJson(recordFixturePath("check-result"));
+  const validateRecord = validate(recordSchemaId("check-result"));
+  const skippedRecord = { ...checkResult, outcome: "skipped" };
+  assert.equal(validateRecord(skippedRecord), false, "skipped check-result without reason is rejected");
+  assert.equal(
+    validateRecord({ ...skippedRecord, reason: "no network access" }),
+    true,
+    errorText(validateRecord),
+  );
+  assert.equal(
+    validateRecord({ ...skippedRecord, reason: "" }),
+    false,
+    "skipped check-result with empty reason is rejected",
+  );
+  assert.equal(validateRecord(checkResult), true, errorText(validateRecord));
+
+  const eventFixture = readJson(eventFixturePath("check.finished"));
+  const validateEvent = validate(eventSchemaId("check.finished"));
+  const skippedEvent = { ...eventFixture, data: { ...eventFixture.data, outcome: "skipped" } };
+  assert.equal(validateEvent(skippedEvent), false, "skipped check.finished without reason is rejected");
+  assert.equal(
+    validateEvent({ ...skippedEvent, data: { ...skippedEvent.data, reason: "no network access" } }),
+    true,
+    errorText(validateEvent),
+  );
+  assert.equal(
+    validateEvent({ ...skippedEvent, data: { ...skippedEvent.data, reason: "" } }),
+    false,
+    "skipped check.finished with empty reason is rejected",
+  );
+  assert.equal(validateEvent(eventFixture), true, errorText(validateEvent));
 });
 
 test("CloudEvents conformance: evidence stays inside data, not as a top-level array", () => {

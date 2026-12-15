@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.arcasiles.dev/v1/common/target.schema.json",
   "title": "Target",
-  "description": "Structured target of an event: project always, task and lane when known. It lives inside data; CloudEvents extension attributes cannot carry an object.",
+  "description": "Structured target of a project, task or lane scoped event: project always, task and lane when known. It lives inside data; CloudEvents extension attributes cannot carry an object. `quota.low`, `secret.expiring` and `secret.rotated` carry no target.",
   "type": "object",
   "properties": {
     "project": {

@@ -6,8 +6,12 @@ schema directory and with the fixture directory, so a new event type cannot
 ship undeclared: add the schema, the fixture, and this row together.
 
 Every event uses the CloudEvents 1.0.2 envelope in
-`schemas/envelope.schema.json`. `subject` is always a String (the lane or task
-id); the structured `target` and evidence paths live inside `data`.
+`schemas/envelope.schema.json`. `subject` is always a String, never an object:
+the lane or task id for project, task and lane scoped events, the provider for
+`quota.low`, and the secret name for `secret.expiring` and `secret.rotated`.
+The structured `target` and evidence paths live inside `data`; `data.target` is
+required on project, task and lane scoped events and absent on `quota.low`,
+`secret.expiring` and `secret.rotated`.
 
 | Type | Emitted by | When |
 |---|---|---|

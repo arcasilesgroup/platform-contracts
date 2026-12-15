@@ -114,6 +114,9 @@ pub struct CheckFinishedData {
     pub target: Target,
     pub check: String,
     pub outcome: CheckOutcome,
+    /// Why the check was skipped; required when outcome is `skipped`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duration_ms: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -141,6 +144,9 @@ pub struct CheckResult {
     pub command: String,
     pub tool: CheckTool,
     pub outcome: CheckOutcome,
+    /// Why the check was skipped; required when outcome is `skipped`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
     pub exit_code: i64,
     pub findings: Vec<CheckFinding>,
     pub duration_ms: i64,
@@ -498,7 +504,7 @@ pub enum StageOutcome {
     Skipped,
 }
 
-/// Structured target of an event: project always, task and lane when known. It lives inside data; CloudEvents extension attributes cannot carry an object.
+/// Structured target of a project, task or lane scoped event: project always, task and lane when known. It lives inside data; CloudEvents extension attributes cannot carry an object. `quota.low`, `secret.expiring` and `secret.rotated` carry no target.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Target {
@@ -594,7 +600,7 @@ pub enum TurnOutcome {
     Error,
 }
 
-/// Arcasiles event envelope following CloudEvents 1.0.2. Required attributes are id, source, specversion and type; time is required by this contract (RFC 3339). `subject` is a String (the lane or task id); the structured target and the evidence paths live inside `data`. `schema` is the configured String extension attribute with value `arcasiles.event/v1`. Extension attributes are limited to String, Integer or Boolean; arrays and objects are rejected.
+/// Arcasiles event envelope following CloudEvents 1.0.2. Required attributes are id, source, specversion and type; time is required by this contract (RFC 3339). Attribute names use lowercase ASCII letters and digits only. `subject` is a String: the lane or task id for project, task and lane scoped events, the provider for `quota.low`, and the secret name for `secret.expiring` and `secret.rotated`; it is never an object. The structured target and the evidence paths live inside `data`; `data.target` is required on every project, task and lane scoped event and absent on `quota.low`, `secret.expiring` and `secret.rotated`. `schema` is the configured String extension attribute with value `arcasiles.event/v1`. Extension attributes are limited to String, Integer or Boolean; arrays and objects are rejected.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CloudEvent<T> {

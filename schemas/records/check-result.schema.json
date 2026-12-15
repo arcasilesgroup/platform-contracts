@@ -23,6 +23,11 @@
     "outcome": {
       "$ref": "../common/check-outcome.schema.json"
     },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the check was skipped; required when outcome is `skipped`."
+    },
     "exitCode": {
       "type": "integer"
     },
@@ -53,6 +58,31 @@
     "startedAt"
   ],
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "skipped"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "tool": {
       "title": "CheckTool",

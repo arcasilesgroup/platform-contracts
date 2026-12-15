@@ -137,7 +137,7 @@ const tsType = (schema, doc) => {
     return tsLiteral(schema.const);
   }
   if (schema.enum) {
-    return "inline enum is not supported; give it a $defs title and $ref it";
+    throw new Error(`${doc.rel}: inline enum without a named type`);
   }
   switch (schema.type) {
     case "string":
