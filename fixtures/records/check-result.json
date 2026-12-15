@@ -1,0 +1,14 @@
+{
+  "schema": "arcasiles.check-result/v1",
+  "check": "pqc.hybrid-tls",
+  "command": "ai-eng check run pqc.hybrid-tls",
+  "tool": {
+    "name": "node:tls",
+    "version": "26.14.0"
+  },
+  "outcome": "pass",
+  "exitCode": 0,
+  "findings": [],
+  "durationMs": 412,
+  "startedAt": "2026-12-12T15:31:07Z"
+}

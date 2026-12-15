@@ -1,0 +1,19 @@
+{
+  "specversion": "1.0",
+  "schema": "arcasiles.event/v1",
+  "id": "01JF3Q8Z6M2V4T1K9R7C5B0N11",
+  "time": "2026-12-12T15:40:02Z",
+  "source": "guard.pretooluse",
+  "type": "guardrail.denied",
+  "subject": "lane-7",
+  "data": {
+    "target": {
+      "project": "ai-engineering",
+      "task": "task-42",
+      "lane": "lane-7"
+    },
+    "rule": "integrity.no-hook-bypass",
+    "tool": "Bash",
+    "reason": "A hook-skipping flag is not allowed"
+  }
+}

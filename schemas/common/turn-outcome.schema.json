@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/common/turn-outcome.schema.json",
+  "title": "TurnOutcome",
+  "description": "Outcome of an agent turn reported by the Stop hook.",
+  "type": "string",
+  "enum": [
+    "ok",
+    "error"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/common/pr-check-state.schema.json",
+  "title": "PrCheckState",
+  "description": "Aggregate state of a pull request's checks.",
+  "type": "string",
+  "enum": [
+    "pending",
+    "pass",
+    "fail"
+  ]
+}

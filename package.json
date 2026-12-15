@@ -1,0 +1,28 @@
+{
+  "name": "@arcasiles/platform-contracts",
+  "version": "1.0.0",
+  "description": "Arcasiles platform contracts: JSON Schemas for every event, record and --json output, with generated TypeScript and Rust types.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "schemas",
+    "generated",
+    "docs",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./generated/typescript/index.ts"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "generate:check": "node scripts/generate.mjs --check",
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run generate:check && npm test && npm run typecheck"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "typescript": "^5.9.3"
+  }
+}

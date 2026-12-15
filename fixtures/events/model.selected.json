@@ -1,0 +1,19 @@
+{
+  "specversion": "1.0",
+  "schema": "arcasiles.event/v1",
+  "id": "01JF3Q8Z6M2V4T1K9R7C5B0N25",
+  "time": "2026-12-12T15:40:02Z",
+  "source": "model-router",
+  "type": "model.selected",
+  "subject": "lane-7",
+  "data": {
+    "target": {
+      "project": "ai-engineering",
+      "task": "task-42",
+      "lane": "lane-7"
+    },
+    "role": "implementer",
+    "model": "anthropic/claude-sonnet-5-5",
+    "reason": "First allowed model with quota left"
+  }
+}

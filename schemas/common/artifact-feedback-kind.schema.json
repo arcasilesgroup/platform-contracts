@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/common/artifact-feedback-kind.schema.json",
+  "title": "ArtifactFeedbackKind",
+  "description": "Kind of artifact feedback: a note or a side-panel message (design 17.3).",
+  "type": "string",
+  "enum": [
+    "note",
+    "message"
+  ]
+}

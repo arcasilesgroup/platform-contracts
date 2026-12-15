@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/common/lane-state.schema.json",
+  "title": "LaneState",
+  "description": "Lifecycle state of a lane.",
+  "type": "string",
+  "enum": [
+    "idle",
+    "working",
+    "blocked",
+    "needs_input",
+    "finished",
+    "closed"
+  ]
+}

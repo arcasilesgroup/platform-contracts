@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/common/artifact-review-outcome.schema.json",
+  "title": "ArtifactReviewOutcome",
+  "description": "How an artifact review ended.",
+  "type": "string",
+  "enum": [
+    "approved",
+    "changes_requested",
+    "closed"
+  ]
+}

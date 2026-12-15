@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/records/pipeline-run.schema.json",
+  "title": "PipelineRun",
+  "description": "The pipeline-run record (arcasiles.pipeline-run/v1).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "arcasiles.pipeline-run/v1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lane": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "$ref": "../common/pipeline-run-status.schema.json"
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stage"
+      }
+    },
+    "pr": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finishedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "task",
+    "project",
+    "status",
+    "stages",
+    "startedAt"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "stage": {
+      "title": "PipelineStage",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "$ref": "../common/stage-outcome.schema.json"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finishedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

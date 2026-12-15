@@ -1,0 +1,16 @@
+{
+  "specversion": "1.0",
+  "schema": "arcasiles.event/v1",
+  "id": "01JF3Q8Z6M2V4T1K9R7C5B0N02",
+  "time": "2026-12-12T15:40:02Z",
+  "source": "orchestrator.tasks",
+  "type": "task.held",
+  "subject": "task-42",
+  "data": {
+    "target": {
+      "project": "ai-engineering",
+      "task": "task-42"
+    },
+    "reason": "Waiting for the maintainer to answer decision dec-1"
+  }
+}

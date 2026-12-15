@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/events/artifact.closed.schema.json",
+  "title": "artifact.closed",
+  "description": "An artifact review ended.",
+  "allOf": [
+    {
+      "$ref": "../envelope.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "artifact.closed"
+        },
+        "data": {
+          "$ref": "#/$defs/data"
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ]
+    }
+  ],
+  "$defs": {
+    "data": {
+      "title": "ArtifactClosedData",
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "../common/target.schema.json"
+        },
+        "artifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "$ref": "../common/artifact-review-outcome.schema.json"
+        }
+      },
+      "required": [
+        "target",
+        "artifactId",
+        "outcome"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

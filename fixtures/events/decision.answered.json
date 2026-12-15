@@ -1,0 +1,18 @@
+{
+  "specversion": "1.0",
+  "schema": "arcasiles.event/v1",
+  "id": "01JF3Q8Z6M2V4T1K9R7C5B0N19",
+  "time": "2026-12-12T15:40:02Z",
+  "source": "orchestrator.decisions",
+  "type": "decision.answered",
+  "subject": "task-42",
+  "data": {
+    "target": {
+      "project": "ai-engineering",
+      "task": "task-42"
+    },
+    "decisionId": "dec-1",
+    "choice": "yes",
+    "note": "Confirmed by the captain"
+  }
+}

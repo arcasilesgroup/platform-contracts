@@ -1,0 +1,77 @@
+# Platform contracts
+
+JSON Schemas for the Arcasiles platform: the CloudEvents 1.0.2 event envelope,
+29 event types and the seven records, with TypeScript and Rust types generated
+from the same files. One contract, never written twice.
+
+## Layout
+
+```
+schemas/
+  envelope.schema.json          CloudEvents 1.0.2 envelope (arcasiles.event/v1)
+  events/<type>.schema.json     29 event types; the table is docs/events.md
+  records/<name>.schema.json    task, lane, check-result, pipeline-run,
+                                decision, artifact-feedback, evidence-pack
+  common/<name>.schema.json     shared types (Target, LaneState, CheckOutcome, ...)
+fixtures/
+  events/<type>.json            one valid event fixture per event type
+  records/<name>.json           one valid record fixture per record
+  valid/, invalid/              CloudEvents and secret-value edge fixtures
+generated/typescript/index.ts   generated TypeScript types (do not edit)
+rust/                           Rust crate; src/generated.rs is generated
+scripts/generate.mjs            schema -> TypeScript and Rust generator
+tests/contracts.test.mjs        schema, count, CloudEvents and secret tests
+docs/events.md                  the declared table of 29 event types
+docs/layout.md                  layout and generation notes
+```
+
+## Envelope
+
+Events follow CloudEvents 1.0.2. Required attributes are `id`, `source`,
+`specversion` and `type`; this contract also requires `schema`, `time` (RFC 3339)
+and `data`. Attribute names use lowercase ASCII letters and digits only.
+`schema` is the configured String extension attribute with value
+`arcasiles.event/v1`. `subject` is a String, never an object: the lane or task
+id for project, task and lane scoped events, the provider for `quota.low`, and
+the secret name for `secret.expiring` and `secret.rotated`. The structured
+`target` and the evidence paths live inside `data`; `data.target` is required on
+project, task and lane scoped events and absent on `quota.low`,
+`secret.expiring` and `secret.rotated`. Extension attributes are limited to
+String, Integer or Boolean; an array or an object in an extension attribute is
+rejected by the envelope schema.
+
+## Generate and verify
+
+The JSON Schemas are the single source of truth. Regenerate both languages
+after any schema change:
+
+```sh
+npm install
+npm run generate          # writes generated/typescript/index.ts and rust/src/generated.rs
+npm run generate:check    # fails if generated files are stale
+npm test                  # schema, count, CloudEvents and record tests
+npm run typecheck         # tsc --noEmit over generated types and typecheck/
+cargo test --locked --manifest-path rust/Cargo.toml
+```
+
+`npm run check` runs the generation check, schema tests and TypeScript
+typecheck. The Rust crate compiles from `rust/Cargo.toml`.
+
+## Rules
+
+- **Event count.** `docs/events.md` declares 29 event types. A test compares
+  that table, `schemas/events/` and `fixtures/events/`, so a new type cannot
+  ship undeclared: add the schema, the fixture and the table row together.
+- **Records.** Seven record schemas live in `schemas/records/`; each has a
+  fixture in `fixtures/records/`. `check-result` carries the six outcomes
+  (`pass`, `fail`, `fixed`, `unverified`, `skipped`, `not_applicable`). A
+  `skipped` check-result or `check.finished` event requires a `reason`.
+- **Secrets carry names only.** `secret.expiring` and `secret.rotated` have a
+  `name` and dates, never a secret value (design 5.8). No schema declares a
+  field that holds a password, token, key or secret value; a test enforces it.
+- **Versioning.** A breaking change gets a new `/v2` schema name; both versions
+  are read during one release.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

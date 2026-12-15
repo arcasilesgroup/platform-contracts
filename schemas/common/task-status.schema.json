@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/common/task-status.schema.json",
+  "title": "TaskStatus",
+  "description": "Status of a task record.",
+  "type": "string",
+  "enum": [
+    "open",
+    "in_progress",
+    "held",
+    "done",
+    "forwarded"
+  ]
+}

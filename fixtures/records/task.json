@@ -1,0 +1,11 @@
+{
+  "schema": "arcasiles.task/v1",
+  "id": "task-42",
+  "title": "Define platform contracts v1",
+  "project": "ai-engineering",
+  "status": "in_progress",
+  "lane": "lane-7",
+  "pr": "https://github.com/arcasilesgroup/platform-contracts/pull/1",
+  "createdAt": "2026-12-12T15:00:00Z",
+  "updatedAt": "2026-12-12T15:40:02Z"
+}

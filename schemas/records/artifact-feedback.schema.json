@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.arcasiles.dev/v1/records/artifact-feedback.schema.json",
+  "title": "ArtifactFeedback",
+  "description": "The artifact-feedback record (arcasiles.artifact-feedback/v1).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "arcasiles.artifact-feedback/v1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifactId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "$ref": "../common/artifact-feedback-kind.schema.json"
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resolved": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "artifactId",
+    "kind",
+    "body",
+    "createdAt"
+  ],
+  "additionalProperties": false
+}
