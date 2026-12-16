@@ -253,7 +253,11 @@ for (const type of [...namedTypes.values()].sort((a, b) => a.name.localeCompare(
 }
 
 // Generic CloudEvent envelope derived from schemas/envelope.schema.json.
-tsLines.push(jsDoc(envelopeDoc.schema.description).trimEnd());
+const envelopeDocText = [
+  envelopeDoc.schema.description,
+  "Generated TypeScript and Rust types are open shapes: they admit arbitrary extension attributes and do not enforce attribute closure; validate events with schemas/envelope.schema.json.",
+].join("\n");
+tsLines.push(jsDoc(envelopeDocText).trimEnd());
 tsLines.push("export interface CloudEvent<TType extends string, TData> {");
 for (const [field, propSchema] of Object.entries(envelopeDoc.schema.properties)) {
   const optional = !isRequired(envelopeDoc.schema, field);
@@ -265,7 +269,7 @@ for (const [field, propSchema] of Object.entries(envelopeDoc.schema.properties))
     tsLines.push(`  ${field}${optional ? "?" : ""}: ${tsType(propSchema, envelopeDoc)};`);
   }
 }
-tsLines.push("  // CloudEvents extension attributes are restricted by the schema to string, integer or boolean.");
+tsLines.push("  // The JSON Schema rejects unknown extension attributes; this open shape does not enforce that closure.");
 tsLines.push("  [extension: string]: unknown;");
 tsLines.push("}");
 tsLines.push("");
@@ -338,7 +342,7 @@ for (const type of [...namedTypes.values()].sort((a, b) => a.name.localeCompare(
 }
 
 // Generic CloudEvent envelope derived from schemas/envelope.schema.json.
-rsLines.push(rsDoc(envelopeDoc.schema.description).trimEnd());
+rsLines.push(rsDoc(envelopeDocText).trimEnd());
 rsLines.push("#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]");
 rsLines.push('#[serde(rename_all = "camelCase")]');
 rsLines.push("pub struct CloudEvent<T> {");
@@ -356,6 +360,7 @@ for (const [field, propSchema] of Object.entries(envelopeDoc.schema.properties))
     rsLines.push(`    pub ${toSnake(field)}: ${rsType(propSchema, envelopeDoc)},`);
   }
 }
+rsLines.push("    /// Unknown attributes captured by serde flatten; the JSON Schema rejects names outside the declared attributes.");
 rsLines.push("    #[serde(flatten)]");
 rsLines.push("    pub extensions: std::collections::BTreeMap<String, serde_json::Value>,");
 rsLines.push("}");

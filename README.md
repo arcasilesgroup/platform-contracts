@@ -29,16 +29,20 @@ docs/layout.md                  layout and generation notes
 
 Events follow CloudEvents 1.0.2. Required attributes are `id`, `source`,
 `specversion` and `type`; this contract also requires `schema`, `time` (RFC 3339)
-and `data`. Attribute names use lowercase ASCII letters and digits only.
-`schema` is the configured String extension attribute with value
-`arcasiles.event/v1`. `subject` is a String, never an object: the lane or task
-id for project, task and lane scoped events, the provider for `quota.low`, and
-the secret name for `secret.expiring` and `secret.rotated`. The structured
-`target` and the evidence paths live inside `data`; `data.target` is required on
-project, task and lane scoped events and absent on `quota.low`,
-`secret.expiring` and `secret.rotated`. Extension attributes are limited to
-String, Integer or Boolean; an array or an object in an extension attribute is
-rejected by the envelope schema.
+and `data`. The only admitted attribute names are the CloudEvents 1.0.2
+attributes (`id`, `source`, `specversion`, `type`, `time`, `subject`,
+`datacontenttype`, `dataschema`) plus the configured String extension `schema`
+with value `arcasiles.event/v1`; the payload is `data`. Unknown extension
+attributes are rejected by the envelope schema, so an event cannot carry a
+secret value in an attribute outside `data`. The generated TypeScript and Rust
+types are open shapes (an index signature and `serde(flatten)` extensions) and
+do not enforce attribute closure: validate events with the envelope schema.
+`subject` is a String, never an object: the lane or task id for project, task
+and lane scoped events, the provider for `quota.low`, and the secret name for
+`secret.expiring` and `secret.rotated`. The structured `target` and the evidence
+paths live inside `data`; `data.target` is required on project, task and lane
+scoped events and absent on `quota.low`, `secret.expiring` and
+`secret.rotated`.
 
 ## Generate and verify
 
@@ -69,6 +73,8 @@ typecheck. The Rust crate compiles from `rust/Cargo.toml`.
 - **Secrets carry names only.** `secret.expiring` and `secret.rotated` have a
   `name` and dates, never a secret value (design 5.8). No schema declares a
   field that holds a password, token, key or secret value; a test enforces it.
+  The envelope admits no attribute outside the declared set, so a secret value
+  cannot travel in an extension attribute either (see Envelope above).
 - **Versioning.** A breaking change gets a new `/v2` schema name; both versions
   are read during one release.
 

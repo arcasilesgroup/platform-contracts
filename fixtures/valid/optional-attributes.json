@@ -6,12 +6,13 @@
   "source": "orchestrator.tasks",
   "type": "task.created",
   "subject": "task-42",
+  "datacontenttype": "application/json",
+  "dataschema": "https://contracts.arcasiles.dev/v1/events/task.created.schema.json",
   "data": {
     "target": {
       "project": "ai-engineering",
       "task": "task-42"
     },
     "title": "Define platform contracts v1"
-  },
-  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+  }
 }

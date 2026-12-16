@@ -78,6 +78,15 @@ const validate = (id) => {
 
 const errorText = (fn) => ajv.errorsText(fn.errors, { separator: "; " });
 
+// Names of the top-level attributes the envelope's propertyNames rejected.
+const rejectedAttributeNames = (fn) => [
+  ...new Set(
+    (fn.errors ?? [])
+      .filter((error) => error.keyword === "propertyNames" && error.params?.propertyName)
+      .map((error) => error.params.propertyName),
+  ),
+];
+
 const eventSchemaId = (type) => `${BASE_ID}/events/${type}.schema.json`;
 const eventFixturePath = (type) => path.join(ROOT, "fixtures", "events", `${type}.json`);
 const recordSchemaId = (name) => `${BASE_ID}/records/${name}.schema.json`;
@@ -145,27 +154,50 @@ for (const name of RECORD_NAMES) {
   });
 }
 
-test("CloudEvents envelope accepts a valid event and a String extension attribute", () => {
+test("CloudEvents envelope accepts a valid event with the declared optional attributes", () => {
   const validateEnvelope = validate(ENVELOPE_ID);
-  const valid = readJson(path.join(ROOT, "fixtures", "valid", "extension-string.json"));
+  const valid = readJson(path.join(ROOT, "fixtures", "valid", "optional-attributes.json"));
   assert.equal(validateEnvelope(valid), true, errorText(validateEnvelope));
 
   const fixture = readJson(eventFixturePath("task.created"));
-  const withPrimitiveExtensions = { ...fixture, xinteger: 7, xboolean: true };
-  assert.equal(validateEnvelope(withPrimitiveExtensions), true, errorText(validateEnvelope));
+  const withDeclared = { ...fixture, datacontenttype: "application/json" };
+  assert.equal(validateEnvelope(withDeclared), true, errorText(validateEnvelope));
 });
 
-test("CloudEvents conformance: attribute names use lowercase ASCII letters and digits only", () => {
+test("CloudEvents conformance: the envelope admits only the declared attributes", () => {
   const validateEnvelope = validate(ENVELOPE_ID);
-  const fixture = readJson(eventFixturePath("task.created"));
-
-  assert.equal(
-    validateEnvelope({ ...fixture, xextension9: "value" }),
-    true,
-    errorText(validateEnvelope),
+  const envelope = readJson(path.join(SCHEMAS_DIR, "envelope.schema.json"));
+  const admitted = [...envelope.propertyNames.enum].sort();
+  assert.deepEqual(admitted, [
+    "data",
+    "datacontenttype",
+    "dataschema",
+    "id",
+    "schema",
+    "source",
+    "specversion",
+    "subject",
+    "time",
+    "type",
+  ]);
+  assert.deepEqual(
+    admitted,
+    Object.keys(envelope.properties).sort(),
+    "every admitted attribute is declared in properties",
   );
-  for (const name of ["x-hyphen", "x_underscore", "xUppercase"]) {
-    assert.equal(validateEnvelope({ ...fixture, [name]: "value" }), false, `${name} is rejected`);
+
+  const fixture = readJson(eventFixturePath("task.created"));
+  const unknownAttributes = {
+    xextension9: "value",
+    xinteger: 7,
+    xboolean: true,
+    traceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+    "x-hyphen": "value",
+    x_underscore: "value",
+    xUppercase: "value",
+  };
+  for (const [name, value] of Object.entries(unknownAttributes)) {
+    assert.equal(validateEnvelope({ ...fixture, [name]: value }), false, `${name} is rejected`);
   }
 });
 
@@ -286,7 +318,7 @@ test("CloudEvents conformance: evidence stays inside data, not as a top-level ar
   const invalid = readJson(path.join(ROOT, "fixtures", "invalid", "top-level-evidence.json"));
   const validateEnvelope = validate(ENVELOPE_ID);
   assert.equal(validateEnvelope(invalid), false);
-  assert.match(errorText(validateEnvelope), /evidence/);
+  assert.deepEqual(rejectedAttributeNames(validateEnvelope), ["evidence"]);
 });
 
 test("CloudEvents conformance: required attributes and RFC 3339 time", () => {
@@ -330,6 +362,43 @@ test("secret events carry names only and reject an extra value field (design 5.8
   const invalid = readJson(path.join(ROOT, "fixtures", "invalid", "secret-value.json"));
   const validateSecretRotated = validate(eventSchemaId("secret.rotated"));
   assert.equal(validateSecretRotated(invalid), false, "extra value field is rejected");
+});
+
+test("CloudEvents conformance: a secret.* event rejects a secret value in an extension attribute", () => {
+  const validateEnvelope = validate(ENVELOPE_ID);
+
+  const invalid = readJson(
+    path.join(ROOT, "fixtures", "invalid", "secret-extension-attribute.json"),
+  );
+  assert.equal(
+    validateEnvelope(invalid),
+    false,
+    "the envelope rejects a secretvalue extension attribute on secret.rotated",
+  );
+  assert.deepEqual(rejectedAttributeNames(validateEnvelope), ["secretvalue"]);
+  const validateRotated = validate(eventSchemaId("secret.rotated"));
+  assert.equal(
+    validateRotated(invalid),
+    false,
+    "the secret.rotated event schema rejects a secretvalue extension attribute",
+  );
+  assert.deepEqual(rejectedAttributeNames(validateRotated), ["secretvalue"]);
+
+  for (const type of ["secret.expiring", "secret.rotated"]) {
+    const fixture = readJson(eventFixturePath(type));
+    const validateEvent = validate(eventSchemaId(type));
+    const withSecret = { ...fixture, secretvalue: "hunter2" };
+    assert.equal(
+      validateEnvelope(withSecret),
+      false,
+      `${type}: the envelope rejects secretvalue: \"hunter2\"`,
+    );
+    assert.equal(
+      validateEvent(withSecret),
+      false,
+      `${type}: the event schema rejects secretvalue: \"hunter2\"`,
+    );
+  }
 });
 
 test("no schema declares a field that carries a secret value", () => {
