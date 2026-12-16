@@ -265,7 +265,7 @@ for (const [field, propSchema] of Object.entries(envelopeDoc.schema.properties))
     tsLines.push(`  ${field}${optional ? "?" : ""}: ${tsType(propSchema, envelopeDoc)};`);
   }
 }
-tsLines.push("  // CloudEvents extension attributes are restricted by the schema to string, integer or boolean.");
+tsLines.push("  // The envelope admits only the declared CloudEvents attributes plus `schema`; validate events with the schema.");
 tsLines.push("  [extension: string]: unknown;");
 tsLines.push("}");
 tsLines.push("");
