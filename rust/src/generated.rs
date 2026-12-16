@@ -601,6 +601,7 @@ pub enum TurnOutcome {
 }
 
 /// Arcasiles event envelope following CloudEvents 1.0.2. Required attributes are id, source, specversion and type; time is required by this contract (RFC 3339). The only admitted attribute names are the CloudEvents 1.0.2 attributes (id, source, specversion, type, time, subject, datacontenttype, dataschema) plus the configured String extension `schema`; the payload is `data`. Unknown extension attributes are rejected, so a secret value cannot travel in an attribute of a `secret.*` event. `subject` is a String: the lane or task id for project, task and lane scoped events, the provider for `quota.low`, and the secret name for `secret.expiring` and `secret.rotated`; it is never an object. The structured target and the evidence paths live inside `data`; `data.target` is required on every project, task and lane scoped event and absent on `quota.low`, `secret.expiring` and `secret.rotated`. `schema` is the configured String extension attribute with value `arcasiles.event/v1`.
+/// Generated TypeScript and Rust types are open shapes: they admit arbitrary extension attributes and do not enforce attribute closure; validate events with schemas/envelope.schema.json.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CloudEvent<T> {
@@ -618,6 +619,7 @@ pub struct CloudEvent<T> {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dataschema: Option<String>,
     pub data: T,
+    /// Unknown attributes captured by serde flatten; the JSON Schema rejects names outside the declared attributes.
     #[serde(flatten)]
     pub extensions: std::collections::BTreeMap<String, serde_json::Value>,
 }

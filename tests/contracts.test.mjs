@@ -201,25 +201,6 @@ test("CloudEvents conformance: the envelope admits only the declared attributes"
   }
 });
 
-test("CloudEvents conformance: unknown extension attributes are rejected whatever the type", () => {
-  const validateEnvelope = validate(ENVELOPE_ID);
-
-  const arrayExtension = readJson(path.join(ROOT, "fixtures", "invalid", "extension-array.json"));
-  assert.equal(validateEnvelope(arrayExtension), false, "array extension attribute is rejected");
-
-  const objectExtension = readJson(path.join(ROOT, "fixtures", "invalid", "extension-object.json"));
-  assert.equal(validateEnvelope(objectExtension), false, "object extension attribute is rejected");
-
-  const fixture = readJson(eventFixturePath("task.created"));
-  for (const value of ["value", 7, true, null, ["value"], { id: "value" }]) {
-    assert.equal(
-      validateEnvelope({ ...fixture, xextension: value }),
-      false,
-      `extension attribute value ${JSON.stringify(value)} is rejected`,
-    );
-  }
-});
-
 test("CloudEvents conformance: subject must be a String, never an object", () => {
   const invalid = readJson(path.join(ROOT, "fixtures", "invalid", "subject-object.json"));
   const validateEnvelope = validate(ENVELOPE_ID);

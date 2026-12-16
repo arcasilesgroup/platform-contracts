@@ -45,7 +45,8 @@ committed generated file is stale.
 `secret.expiring` and `secret.rotated` carry the secret `name` and dates only.
 Design section 5.8 requires that events name a secret and never carry its value.
 The schemas set `additionalProperties: false` on the secret event data, the
-envelope admits no extension attribute beyond the CloudEvents attributes and
-`schema`, and a test fails if any schema declares a field named like a secret
+envelope schema admits no extension attribute beyond the CloudEvents attributes
+and `schema` (generated types are open shapes, so validate events with the
+schema), and a test fails if any schema declares a field named like a secret
 value (password, token, key, credential or value) or if a `secret.*` event
 accepts a secret value in an extension attribute.

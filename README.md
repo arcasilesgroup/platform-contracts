@@ -34,7 +34,10 @@ attributes (`id`, `source`, `specversion`, `type`, `time`, `subject`,
 `datacontenttype`, `dataschema`) plus the configured String extension `schema`
 with value `arcasiles.event/v1`; the payload is `data`. Unknown extension
 attributes are rejected by the envelope schema, so an event cannot carry a
-secret value in an attribute outside `data`. `subject` is a String, never an
+secret value in an attribute outside `data`. The generated TypeScript and Rust
+types are open shapes (an index signature and `serde(flatten)` extensions) and
+do not enforce attribute closure: validate events with the envelope schema.
+`subject` is a String, never an
 object: the lane or task id for project, task and lane scoped events, the
 provider for `quota.low`, and the secret name for `secret.expiring` and
 `secret.rotated`. The structured `target` and the evidence paths live inside
@@ -70,8 +73,10 @@ typecheck. The Rust crate compiles from `rust/Cargo.toml`.
 - **Secrets carry names only.** `secret.expiring` and `secret.rotated` have a
   `name` and dates, never a secret value (design 5.8). No schema declares a
   field that holds a password, token, key or secret value; a test enforces it.
-  The envelope admits no extension attribute beyond the CloudEvents attributes
-  and `schema`, so a secret value cannot travel in an attribute either.
+  The envelope schema admits no extension attribute beyond the CloudEvents
+  attributes and `schema`, so a secret value cannot travel in an attribute
+  either; generated types are open shapes and must be validated against the
+  schema.
 - **Versioning.** A breaking change gets a new `/v2` schema name; both versions
   are read during one release.
 
