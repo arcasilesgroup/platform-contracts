@@ -47,6 +47,19 @@
             "minLength": 1
           }
         },
+        "tradeoffs": {
+          "type": "array",
+          "description": "One sentence per option, in the order of `options`: what the option gives and what it costs. JSON Schema cannot compare this list with `options`; the program that writes the decision checks it.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "recommended": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The recommended option, equal to one entry of `options`. JSON Schema cannot test that membership; the program that writes the decision checks it."
+        },
         "evidence": {
           "type": "array",
           "items": {
@@ -60,6 +73,14 @@
         "decisionId",
         "question"
       ],
+      "dependentRequired": {
+        "tradeoffs": [
+          "options"
+        ],
+        "recommended": [
+          "options"
+        ]
+      },
       "additionalProperties": false
     }
   }

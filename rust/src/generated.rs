@@ -171,6 +171,12 @@ pub struct Decision {
     pub task: Option<String>,
     pub question: String,
     pub options: Vec<String>,
+    /// One sentence per option, in the order of `options`: what the option gives and what it costs. JSON Schema cannot compare this list with `options`; the program that writes the decision checks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tradeoffs: Option<Vec<String>>,
+    /// The recommended option, equal to one entry of `options`. JSON Schema cannot test that membership; the program that writes the decision checks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recommended: Option<String>,
     pub status: DecisionStatus,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answer: Option<String>,
@@ -197,6 +203,12 @@ pub struct DecisionRequestedData {
     pub question: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub options: Option<Vec<String>>,
+    /// One sentence per option, in the order of `options`: what the option gives and what it costs. JSON Schema cannot compare this list with `options`; the program that writes the decision checks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tradeoffs: Option<Vec<String>>,
+    /// The recommended option, equal to one entry of `options`. JSON Schema cannot test that membership; the program that writes the decision checks it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recommended: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence: Option<Vec<String>>,
 }
@@ -548,6 +560,9 @@ pub struct TaskDoneData {
     pub pr: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
+    /// The full commit id that holds the finished work: 40 or 64 lower-case hexadecimal characters. Abbreviated and upper-case ids are rejected.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub commit: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

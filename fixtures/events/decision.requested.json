@@ -17,6 +17,11 @@
       "yes",
       "no"
     ],
+    "tradeoffs": [
+      "Adopts the envelope every CloudEvents consumer already reads, at the cost of declaring every attribute in the envelope schema.",
+      "Keeps the event shape free of CloudEvents, at the cost of a bespoke envelope every consumer must learn."
+    ],
+    "recommended": "yes",
     "evidence": [
       "docs/events.md"
     ]

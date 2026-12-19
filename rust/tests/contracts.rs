@@ -34,6 +34,17 @@ fn deserializes_all_event_fixtures_as_generic_envelope() {
 }
 
 #[test]
+fn deserializes_task_done_event_with_commit() {
+    let event: TaskDoneEvent =
+        serde_json::from_str(include_str!("../../fixtures/events/task.done.json"))
+            .expect("task.done fixture must deserialize");
+    assert_eq!(
+        event.data.commit.as_deref(),
+        Some("a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4d")
+    );
+}
+
+#[test]
 fn deserializes_check_result_record() {
     let record: CheckResult =
         serde_json::from_str(include_str!("../../fixtures/records/check-result.json"))
@@ -66,6 +77,8 @@ fn deserializes_all_record_fixtures() {
     assert_eq!(run.stages.len(), 1);
     let decision: Decision = load("decision");
     assert_eq!(decision.status, DecisionStatus::Answered);
+    assert_eq!(decision.tradeoffs.as_ref().map(|items| items.len()), Some(2));
+    assert_eq!(decision.recommended.as_deref(), Some("yes"));
     let feedback: ArtifactFeedback = load("artifact-feedback");
     assert_eq!(feedback.kind, ArtifactFeedbackKind::Note);
     let pack: EvidencePack = load("evidence-pack");
