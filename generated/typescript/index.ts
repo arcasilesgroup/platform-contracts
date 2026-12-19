@@ -109,6 +109,10 @@ export interface Decision {
   task?: string;
   question: string;
   options: string[];
+  /** One sentence per option, in the order of `options`: what the option gives and what it costs. JSON Schema cannot compare this list with `options`; the program that writes the decision checks it. */
+  tradeoffs?: string[];
+  /** The recommended option, equal to one entry of `options`. JSON Schema cannot test that membership; the program that writes the decision checks it. */
+  recommended?: string;
   status: DecisionStatus;
   answer?: string;
   requestedAt: string;
@@ -127,6 +131,10 @@ export interface DecisionRequestedData {
   decisionId: string;
   question: string;
   options?: string[];
+  /** One sentence per option, in the order of `options`: what the option gives and what it costs. JSON Schema cannot compare this list with `options`; the program that writes the decision checks it. */
+  tradeoffs?: string[];
+  /** The recommended option, equal to one entry of `options`. JSON Schema cannot test that membership; the program that writes the decision checks it. */
+  recommended?: string;
   evidence?: string[];
 }
 
@@ -336,6 +344,8 @@ export interface TaskDoneData {
   target: Target;
   pr?: string;
   summary?: string;
+  /** The full commit id that holds the finished work: 40 or 64 lower-case hexadecimal characters. Abbreviated and upper-case ids are rejected. */
+  commit?: string;
 }
 
 export interface TaskForwardedData {

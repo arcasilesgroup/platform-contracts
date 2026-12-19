@@ -15,7 +15,7 @@ Every event uses the CloudEvents 1.0.2 envelope in
 | `task.started` | `orchestrator.tasks` | Work started on a task. |
 | `task.held` | `orchestrator.tasks` | A task is held waiting for a person or an external decision. |
 | `task.released` | `orchestrator.tasks` | A held task was released back to the backlog. |
-| `task.done` | `orchestrator.tasks` | A task reached its done state. |
+| `task.done` | `orchestrator.tasks` | A task reached its done state. Optional `data.commit` names the full commit id that holds the finished work: 40 or 64 lower-case hexadecimal characters. |
 | `task.forwarded` | `orchestrator.homes` | A task moved to the home that writes its project, after the captain confirmed the request (design 4.5). |
 | `lane.opened` | `orchestrator.watch` | A lane opened with an agent terminal and a worktree lease. |
 | `lane.state_changed` | `orchestrator.watch` | A lane's terminal changed state, reconciled from the herdr-core stream; time is stamped by the watcher and argv is dropped. |
@@ -29,7 +29,7 @@ Every event uses the CloudEvents 1.0.2 envelope in
 | `pr.opened` | `orchestrator.forge` | A pull request was opened through gh-axi or ado-axi. |
 | `pr.checks_changed` | `orchestrator.watch` | The forge reported a change in a pull request's checks. |
 | `pr.merged` | `orchestrator.forge` | A pull request was merged. |
-| `decision.requested` | `orchestrator.decisions` | Something needs a person's decision. |
+| `decision.requested` | `orchestrator.decisions` | Something needs a person's decision. Optional `data.tradeoffs` holds one sentence per option in the order of `options`, saying what each option gives and what it costs; optional `data.recommended` names the one option recommended, equal to an entry of `options`. |
 | `decision.answered` | `orchestrator.decisions` | A person answered a decision. |
 | `artifact.published` | `artifacts.server` | Arcasiles Artifacts published a new version of an artifact. |
 | `artifact.feedback` | `artifacts.server` | A person sent a note or a side-panel message on an artifact. data.kind is `note` or `message`. |

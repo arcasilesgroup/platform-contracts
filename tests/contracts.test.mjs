@@ -314,6 +314,89 @@ test("skipped checks require a reason in check-result and check.finished", () =>
   assert.equal(validateEvent(eventFixture), true, errorText(validateEvent));
 });
 
+test("decisions carry optional tradeoffs and recommended, and the old shape still passes", () => {
+  const validateRecord = validate(recordSchemaId("decision"));
+  const decision = readJson(recordFixturePath("decision"));
+  assert.equal(validateRecord(decision), true, errorText(validateRecord));
+  assert.equal(decision.tradeoffs.length, decision.options.length, "one tradeoff sentence per option");
+  assert.ok(decision.options.includes(decision.recommended), "recommended equals one option");
+
+  const oldDecision = { ...decision };
+  delete oldDecision.tradeoffs;
+  delete oldDecision.recommended;
+  assert.equal(validateRecord(oldDecision), true, errorText(validateRecord));
+  assert.equal(
+    validateRecord({ ...decision, tradeoffs: ["", "a cost"] }),
+    false,
+    "an empty tradeoff sentence is rejected",
+  );
+  assert.equal(
+    validateRecord({ ...decision, recommended: "" }),
+    false,
+    "an empty recommended option is rejected",
+  );
+
+  const validateEvent = validate(eventSchemaId("decision.requested"));
+  const event = readJson(eventFixturePath("decision.requested"));
+  assert.equal(validateEvent(event), true, errorText(validateEvent));
+  assert.equal(event.data.tradeoffs.length, event.data.options.length);
+  assert.ok(event.data.options.includes(event.data.recommended));
+
+  const oldEvent = { ...event, data: { ...event.data } };
+  delete oldEvent.data.tradeoffs;
+  delete oldEvent.data.recommended;
+  assert.equal(validateEvent(oldEvent), true, errorText(validateEvent));
+  assert.equal(
+    validateEvent({ ...event, data: { ...event.data, tradeoffs: ["", "a cost"] } }),
+    false,
+    "an empty tradeoff sentence is rejected in the event",
+  );
+  assert.equal(
+    validateEvent({ ...event, data: { ...event.data, recommended: "" } }),
+    false,
+    "an empty recommended option is rejected in the event",
+  );
+});
+
+test("task.done carries an optional full lower-case commit id, and the old shape still passes", () => {
+  const validateEvent = validate(eventSchemaId("task.done"));
+  const event = readJson(eventFixturePath("task.done"));
+  assert.equal(validateEvent(event), true, errorText(validateEvent));
+  assert.match(event.data.commit, /^([0-9a-f]{40}|[0-9a-f]{64})$/);
+
+  const oldEvent = { ...event, data: { ...event.data } };
+  delete oldEvent.data.commit;
+  assert.equal(validateEvent(oldEvent), true, errorText(validateEvent));
+
+  const invalid = readJson(path.join(ROOT, "fixtures", "invalid", "bad-commit.json"));
+  assert.equal(validateEvent(invalid), false, "an abbreviated commit is rejected");
+
+  const withCommit = (commit) => ({ ...event, data: { ...event.data, commit } });
+  const commitSha1 = "0123456789abcdef0123456789abcdef01234567";
+  const commitSha256 = `${commitSha1}${commitSha1.slice(0, 24)}`;
+  assert.equal(validateEvent(withCommit(commitSha1)), true, errorText(validateEvent));
+  assert.equal(
+    validateEvent(withCommit(commitSha256)),
+    true,
+    "a 64-character commit id is accepted",
+  );
+  assert.equal(
+    validateEvent(withCommit("A1B2C3D4E5F60718293A4B5C6D7E8F901A2B3C4D")),
+    false,
+    "an upper-case commit id is rejected",
+  );
+  assert.equal(
+    validateEvent(withCommit("a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4d0")),
+    false,
+    "a 41-character commit id is rejected",
+  );
+  assert.equal(
+    validateEvent(withCommit("g1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4d")),
+    false,
+    "a non-hexadecimal commit id is rejected",
+  );
+});
+
 test("CloudEvents conformance: evidence stays inside data, not as a top-level array", () => {
   const invalid = readJson(path.join(ROOT, "fixtures", "invalid", "top-level-evidence.json"));
   const validateEnvelope = validate(ENVELOPE_ID);
