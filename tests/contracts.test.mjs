@@ -356,6 +356,38 @@ test("decisions carry optional tradeoffs and recommended, and the old shape stil
     false,
     "an empty recommended option is rejected in the event",
   );
+
+  const withoutOptions = { ...event, data: { ...event.data } };
+  delete withoutOptions.data.options;
+  assert.equal(
+    validateEvent(withoutOptions),
+    false,
+    "tradeoffs and recommended require options in the event",
+  );
+  assert.equal(
+    validateEvent({
+      ...event,
+      data: { ...withoutOptions.data, tradeoffs: undefined, recommended: "yes" },
+    }),
+    false,
+    "recommended without options is rejected in the event",
+  );
+  assert.equal(
+    validateEvent({
+      ...event,
+      data: { ...withoutOptions.data, tradeoffs: ["a cost"], recommended: undefined },
+    }),
+    false,
+    "tradeoffs without options is rejected in the event",
+  );
+  assert.equal(
+    validateEvent({
+      ...event,
+      data: { ...withoutOptions.data, tradeoffs: undefined, recommended: undefined },
+    }),
+    true,
+    "an event without options, tradeoffs or recommended still passes",
+  );
 });
 
 test("task.done carries an optional full lower-case commit id, and the old shape still passes", () => {

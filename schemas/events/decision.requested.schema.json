@@ -73,6 +73,14 @@
         "decisionId",
         "question"
       ],
+      "dependentRequired": {
+        "tradeoffs": [
+          "options"
+        ],
+        "recommended": [
+          "options"
+        ]
+      },
       "additionalProperties": false
     }
   }
