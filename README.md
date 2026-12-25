@@ -1,8 +1,27 @@
 # Platform contracts
 
-JSON Schemas for the Arcasiles platform: the CloudEvents 1.0.2 event envelope,
-29 event types and the seven records, with TypeScript and Rust types generated
-from the same files. One contract, never written twice.
+> **Retired on 25 December 2026.** This repository stays readable and gets no
+> further changes. Do not build anything new on these schemas.
+
+JSON Schemas once planned as the shared data formats of the Arcasiles platform:
+the CloudEvents 1.0.2 event envelope, 29 event types and the seven records, with
+TypeScript and Rust types generated from the same files.
+
+## Why it is retired
+
+The schemas were meant to be one contract that every product loads. That did not
+happen:
+
+- The Arcasiles app describes its data in its own code, not with these schemas.
+- No program uses the 29 event types.
+- [AI Engineering](https://github.com/arcasilesgroup/ai-engineering) copied by
+  hand the few formats it needed: the `check-result` record with its two shared
+  types, and the event envelope as a test sample. It keeps those copies and
+  needs nothing from this repository to build or test.
+- The packages were never published to a registry.
+
+Keeping a second description of the data up to date had a cost and no user. The
+rest of this page describes the content as it was left.
 
 ## Layout
 
@@ -46,8 +65,8 @@ scoped events and absent on `quota.low`, `secret.expiring` and
 
 ## Generate and verify
 
-The JSON Schemas are the single source of truth. Regenerate both languages
-after any schema change:
+The JSON Schemas are the source of the generated types. These commands still
+check the content as it was left:
 
 ```sh
 npm install
@@ -75,8 +94,8 @@ typecheck. The Rust crate compiles from `rust/Cargo.toml`.
   field that holds a password, token, key or secret value; a test enforces it.
   The envelope admits no attribute outside the declared set, so a secret value
   cannot travel in an extension attribute either (see Envelope above).
-- **Versioning.** A breaking change gets a new `/v2` schema name; both versions
-  are read during one release.
+- **Versioning.** The last version is 1.0.0, with `v1` schema names. No new
+  version follows.
 
 ## License
 
